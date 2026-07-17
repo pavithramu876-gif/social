@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login - Social Scheduler</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Avenir Next', sans-serif;
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 20%, #7e8bff 0%, #5d6cd9 30%, #3c4ea6 65%, #2c3f90 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      background: rgba(255,255,255,0.95);
+      border-radius: 20px;
+      padding: 36px 32px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.25);
+    }
+    .brand { font-size: 13px; font-weight: 700; color: #667eea; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+    h1 { font-size: 24px; font-weight: 800; color: #1f2937; margin-bottom: 4px; }
+    .sub { font-size: 13px; color: #64748b; margin-bottom: 24px; }
+    .tabs { display: flex; border-bottom: 1px solid #e2e8f0; margin-bottom: 22px; }
+    .tab { flex: 1; text-align: center; padding: 9px; font-size: 14px; font-weight: 600; color: #94a3b8; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; border-top: none; border-left: none; border-right: none; }
+    .tab.active { color: #1f2937; border-bottom-color: #667eea; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 5px; text-transform: uppercase; letter-spacing: .04em; }
+    .field input { width: 100%; height: 42px; border-radius: 10px; border: 1px solid #e2e8f0; padding: 0 13px; font-size: 14px; font-family: inherit; outline: none; transition: border-color .15s; color: #1f2937; background: #f8fafc; }
+    .field input:focus { border-color: #667eea; background: #fff; box-shadow: 0 0 0 3px rgba(102,126,234,0.15); }
+    .forgot { text-align: right; margin: -8px 0 14px; }
+    .forgot a { font-size: 12px; color: #667eea; text-decoration: none; font-weight: 600; }
+    .btn { width: 100%; height: 44px; border-radius: 10px; border: none; background: #1f2937; color: white; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; transition: opacity .15s; }
+    .btn:hover { opacity: .88; }
+    .error { display: none; background: #fee2e2; color: #991b1b; border-radius: 8px; padding: 9px 12px; font-size: 13px; margin-top: 10px; font-weight: 600; }
+    .success { display: none; background: #dcfce7; color: #14532d; border-radius: 8px; padding: 9px 12px; font-size: 13px; margin-top: 10px; font-weight: 600; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .divider { display: flex; align-items: center; gap: 10px; margin: 14px 0; }
+    .divider hr { flex: 1; border: none; border-top: 1px solid #e2e8f0; }
+    .divider span { font-size: 12px; color: #94a3b8; }
+    .plan-row { display: flex; gap: 8px; margin-bottom: 14px; }
+    .plan { flex: 1; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; text-align: center; cursor: pointer; transition: all .15s; }
+    .plan.selected { border-color: #667eea; background: #eef2ff; }
+    .plan-name { font-size: 13px; font-weight: 700; color: #1f2937; }
+    .plan-desc { font-size: 11px; color: #64748b; margin-top: 2px; }
+    .loading { display: none; text-align: center; font-size: 13px; color: #667eea; margin-top: 10px; font-weight: 600; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="brand">Social Scheduler</div>
+  <h1>Welcome back</h1>
+  <div class="sub">Sign in or create your account</div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('login')">Sign in</button>
+    <button class="tab" onclick="switchTab('register')">Register</button>
+  </div>
+
+  <!-- LOGIN -->
+  <div id="panel-login" class="panel active">
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="login-email" placeholder="you@example.com" />
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="login-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()" />
+    </div>
+    <div class="forgot"><a href="#" onclick="showForgotPass()">Forgot password?</a></div>
+    <button class="btn" onclick="doLogin()">Sign in →</button>
+    <div class="error" id="login-err">Invalid email or password.</div>
+    <div class="loading" id="login-load">Signing in...</div>
+  </div>
+
+  <!-- REGISTER -->
+  <div id="panel-register" class="panel">
+    <div class="field">
+      <label>Full name</label>
+      <input type="text" id="reg-name" placeholder="Jane Smith" />
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="reg-email" placeholder="you@example.com" />
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="reg-pass" placeholder="Min 8 characters" onkeydown="if(event.key==='Enter')doRegister()" />
+    </div>
+    <div class="divider"><hr /><span>choose plan</span><hr /></div>
+    <div class="plan-row">
+      <div class="plan selected" onclick="selectPlan(this,'free')">
+        <div class="plan-name">Free</div>
+        <div class="plan-desc">3 platforms</div>
+      </div>
+      <div class="plan" onclick="selectPlan(this,'pro')">
+        <div class="plan-name">Pro</div>
+        <div class="plan-desc">Unlimited</div>
+      </div>
+    </div>
+    <button class="btn" onclick="doRegister()">Create account →</button>
+    <div class="error" id="reg-err">Please fill all fields correctly.</div>
+    <div class="success" id="reg-ok">Account created! Redirecting...</div>
+    <div class="loading" id="reg-load">Creating account...</div>
+  </div>
+
+  <!-- FORGOT PASS -->
+  <div id="panel-forgot" class="panel">
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="forgot-email" placeholder="you@example.com" />
+    </div>
+    <button class="btn" onclick="doForgotPass()">Send Reset Link</button>
+    <div class="forgot" style="text-align: center; margin-top: 10px;"><a href="#" onclick="switchTab('login')">Back to login</a></div>
+    <div class="error" id="forgot-err"></div>
+    <div class="success" id="forgot-ok"></div>
+    <div class="loading" id="forgot-load">Sending...</div>
+  </div>
+</div>
+
+<script>
+  let selectedPlan = 'free'
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('error') === 'login_required' || urlParams.get('message') === 'login_required') {
+      const err = document.getElementById('login-err');
+      if (err) {
+        err.innerHTML = '🔒 Please sign in or create an account to access the dashboard and scheduling features.';
+        err.style.display = 'block';
+      }
+    }
+  });
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach((b,i) => b.classList.toggle('active', (tab==='login'&&i===0)||(tab==='register'&&i===1)))
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'))
+    if(tab==='login') document.getElementById('panel-login').classList.add('active')
+    if(tab==='register') document.getElementById('panel-register').classList.add('active')
+  }
+
+  function showForgotPass() {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'))
+    document.getElementById('panel-forgot').classList.add('active')
+  }
+
+  function selectPlan(el, plan) {
+    document.querySelectorAll('.plan').forEach(p => p.classList.remove('selected'))
+    el.classList.add('selected')
+    selectedPlan = plan
+  }
+
+  async function doLogin() {
+    const email = document.getElementById('login-email').value.trim()
+    const password = document.getElementById('login-pass').value
+    const err = document.getElementById('login-err')
+    const load = document.getElementById('login-load')
+
+    if (!email || !password) { err.style.display='block'; return }
+    err.style.display='none'
+    load.style.display='block'
+
+    try {
+      const res = await fetch('/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      })
+      const data = await res.json()
+      if (res.ok) {
+        localStorage.setItem('token', data.token)
+        localStorage.setItem('user', JSON.stringify(data.user))
+        window.location.href = '/scheduler'
+      } else {
+        err.textContent = data.error || 'Invalid credentials'
+        err.style.display='block'
+      }
+    } catch(e) {
+      err.textContent = 'Server error. Try again.'
+      err.style.display='block'
+    }
+    load.style.display='none'
+  }
+
+  async function doRegister() {
+    const name = document.getElementById('reg-name').value.trim()
+    const email = document.getElementById('reg-email').value.trim()
+    const password = document.getElementById('reg-pass').value
+    const err = document.getElementById('reg-err')
+    const ok = document.getElementById('reg-ok')
+    const load = document.getElementById('reg-load')
+
+    if (!name || !email || password.length < 8) {
+      err.textContent = 'Name, valid email and 8+ char password required.'
+      err.style.display='block'; return
+    }
+    err.style.display='none'
+    load.style.display='block'
+
+    try {
+      const res = await fetch('/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password, plan: selectedPlan })
+      })
+      const data = await res.json()
+      if (res.ok) {
+        ok.style.display='block'
+        setTimeout(() => switchTab('login'), 1500)
+      } else {
+        err.textContent = data.error || 'Registration failed.'
+        err.style.display='block'
+      }
+    } catch(e) {
+      err.textContent = 'Server error. Try again.'
+      err.style.display='block'
+    }
+    load.style.display='none'
+  }
+
+  async function doForgotPass() {
+    const email = document.getElementById('forgot-email').value.trim()
+    const err = document.getElementById('forgot-err')
+    const ok = document.getElementById('forgot-ok')
+    const load = document.getElementById('forgot-load')
+
+    if (!email) { err.textContent = 'Email required'; err.style.display='block'; return }
+    err.style.display='none'
+    ok.style.display='none'
+    load.style.display='block'
+
+    try {
+      const res = await fetch('/api/auth/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      })
+      const data = await res.json()
+      if (res.ok) {
+        ok.textContent = data.message || 'Reset link sent'
+        ok.style.display='block'
+      } else {
+        err.textContent = data.error || 'Failed to send'
+        err.style.display='block'
+      }
+    } catch(e) {
+      err.textContent = 'Server error. Try again.'
+      err.style.display='block'
+    }
+    load.style.display='none'
+  }
+</script>
+</body>
+</html>

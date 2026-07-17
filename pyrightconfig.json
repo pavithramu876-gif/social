@@ -1,0 +1,12 @@
+{
+  "venvPath": "d:/social_media_scheduler",
+  "venv": ".venv",
+  "pythonPath": "d:/social_media_scheduler/.venv/Scripts/python.exe",
+  "extraPaths": ["d:/social_media_scheduler"],
+  "executionEnvironments": [
+    {
+      "root": "d:/social_media_scheduler",
+      "extraPaths": ["d:/social_media_scheduler"]
+    }
+  ]
+}

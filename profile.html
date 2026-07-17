@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Profile - OmniScheduler</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Avenir Next', sans-serif; background: #f8fafc; color: #1e293b; min-height: 100vh; }
+    .header { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-size: 20px; font-weight: 800; color: #667eea; text-decoration: none; }
+    .container { max-width: 600px; margin: 40px auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+    h2 { margin-bottom: 20px; font-size: 22px; }
+    .field { margin-bottom: 15px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #64748b; }
+    .field input { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; outline: none; font-size: 14px; }
+    .btn { background: #667eea; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .btn:hover { opacity: 0.9; }
+    .alert { padding: 10px; border-radius: 6px; margin-bottom: 15px; display: none; font-size: 14px; }
+    .alert.success { background: #dcfce7; color: #166534; display: block; }
+    .alert.error { background: #fee2e2; color: #991b1b; display: block; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <a href="/scheduler" class="brand">OmniScheduler</a>
+    <a href="/scheduler" style="color: #64748b; text-decoration: none;"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
+  </div>
+  
+  <div class="container">
+    <h2>Account Settings</h2>
+    <div id="alert" class="alert"></div>
+    
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="email" disabled style="background: #f1f5f9;" />
+    </div>
+    
+    <div class="field">
+      <label>Name</label>
+      <input type="text" id="name" />
+    </div>
+    
+    <hr style="border:none; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
+    <h3>Change Password</h3>
+    <br/>
+    
+    <div class="field">
+      <label>Current Password</label>
+      <input type="password" id="curr-pass" />
+    </div>
+    
+    <div class="field">
+      <label>New Password</label>
+      <input type="password" id="new-pass" />
+    </div>
+    
+    <button class="btn" onclick="saveProfile()">Save Changes</button>
+  </div>
+  
+  <script>
+    async function loadProfile() {
+      const res = await fetch('/api/profile');
+      if(res.ok) {
+        const data = await res.json();
+        document.getElementById('email').value = data.email || '';
+        document.getElementById('name').value = data.name || '';
+      }
+    }
+    
+    async function saveProfile() {
+      const name = document.getElementById('name').value;
+      const currPass = document.getElementById('curr-pass').value;
+      const newPass = document.getElementById('new-pass').value;
+      
+      const payload = { name };
+      if(newPass) {
+        if(!currPass) { showAlert("Current password required to change password", false); return; }
+        if(newPass.length < 8) { showAlert("New password must be at least 8 characters", false); return; }
+        payload.current_password = currPass;
+        payload.new_password = newPass;
+      }
+      
+      try {
+        const res = await fetch('/api/profile', {
+          method: 'PUT',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if(res.ok) {
+          showAlert(data.message, true);
+          document.getElementById('curr-pass').value = '';
+          document.getElementById('new-pass').value = '';
+        } else {
+          showAlert(data.error || "Update failed", false);
+        }
+      } catch(e) {
+        showAlert("Server error", false);
+      }
+    }
+    
+    function showAlert(msg, isSuccess) {
+      const a = document.getElementById('alert');
+      a.textContent = msg;
+      a.className = 'alert ' + (isSuccess ? 'success' : 'error');
+    }
+    
+    window.addEventListener('DOMContentLoaded', loadProfile);
+  </script>
+</body>
+</html>

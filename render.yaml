@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: social-media-scheduler
+    env: docker
+    plan: free
+    dockerFilePath: Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: FLASK_SECRET_KEY
+        generateValue: true
+      - key: MONGO_URI
+        sync: false # Set this to your MongoDB Atlas connection string
+      - key: MONGO_DB_NAME
+        value: social_media_scheduler
+      - key: ENCRYPTION_KEY
+        sync: false # Generate with: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+      - key: GEMINI_API_KEY
+        sync: false # Your Gemini API key for AI caption generation (optional)
+      - key: TWITTER_API_KEY
+        sync: false
+      - key: TWITTER_API_SECRET
+        sync: false
+      - key: TWITTER_REDIRECT_URI
+        sync: false # e.g. https://your-app.onrender.com/auth/twitter/callback
+      - key: LINKEDIN_CLIENT_ID
+        sync: false
+      - key: LINKEDIN_CLIENT_SECRET
+        sync: false
+      - key: LINKEDIN_REDIRECT_URI
+        sync: false # e.g. https://your-app.onrender.com/auth/linkedin/callback
+      - key: FACEBOOK_APP_ID
+        sync: false
+      - key: FACEBOOK_APP_SECRET
+        sync: false
+      - key: FACEBOOK_REDIRECT_URI
+        sync: false # e.g. https://your-app.onrender.com/auth/facebook/callback
+    # Optional persistent disk for holding upload files in static/uploads
+    # (Note: Render free tier services do not support persistent disks.
+    # For a free web app, images will be ephemeral unless you use an external cloud storage like Cloudinary or AWS S3)
+    disk:
+      name: uploads-cache
+      mountPath: /app/static/uploads
+      sizeGB: 1
