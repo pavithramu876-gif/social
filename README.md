@@ -112,6 +112,40 @@ If you want to run it directly on your machine:
 
 ---
 
+## 💻 Usage Guide
+
+Once your application is running and you have connected your social accounts, here's how to navigate and use OmniScheduler:
+
+### 1. Dashboard Overview
+Upon logging in, you'll land on the main **Scheduler Dashboard**. This view gives you a quick summary of:
+- **Upcoming Posts:** Scheduled content that is waiting in the queue.
+- **Recent Activity:** Recently published posts and their status.
+- **Platform Status:** Which social platforms (Twitter, LinkedIn, Facebook) are currently authenticated and active.
+
+### 2. Creating a Post
+Click on the **"New Post"** button to open the composer. 
+- **Select Platforms**: Check the boxes for Twitter, LinkedIn, or Facebook to determine where the post should go.
+- **Drafting Content**: Type your post manually, or use the **AI Assistant** (powered by Gemini) to generate engaging text based on a short prompt.
+- **Media Upload**: Attach images or videos directly to your post.
+- **Preview**: OmniScheduler automatically provides a platform-specific preview (e.g., splitting long text into Twitter threads).
+
+### 3. Using the AI Assistant
+In the post composer, locate the AI section:
+- Enter a topic or a rough idea (e.g., "Write a professional post about the benefits of remote work").
+- Click **"Generate"**. The AI will return optimized content with appropriate hashtags and emojis.
+- You can regenerate or edit the text before finalizing.
+
+### 4. Scheduling vs. Publishing Immediately
+- **Publish Now**: Click the immediate publish button to instantly send the post to selected platforms.
+- **Schedule for Later**: Select a specific date and time from the calendar picker. The post will be saved in the database and picked up by the background worker exactly when scheduled.
+
+### 5. Managing the Queue
+Navigate to the **"Queue"** tab to see all pending posts.
+- You can **Edit** a scheduled post (change text, time, or platforms) before it goes live.
+- You can **Delete/Cancel** a scheduled post to prevent it from publishing.
+
+---
+
 ## 🔑 Developer API Configurations
 
 To connect social platforms, you will need to register developer accounts. Make sure to configure the **Redirect URIs** exactly as follows in your developer dashboards (replace `your-domain.com` with your production URL or ngrok tunnel URL during local testing):
